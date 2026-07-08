@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAMC — Motion Designer</title>
+<meta name="description" content="Motion design portfolio — animation, motion branding and visual direction.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --bg-soft: #161616;
+    --ink: #f2f0eb;
+    --ink-dim: #8a8a86;
+    --line: #262626;
+    --accent: #e8ff47;
+    --radius: 14px;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+  [data-theme="light"] {
+    --bg: #f5f3ee;
+    --bg-soft: #ffffff;
+    --ink: #141414;
+    --ink-dim: #77756f;
+    --line: #e4e1d9;
+    --accent: #2a48f3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    transition: background .4s ease, color .4s ease;
+  }
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+  /* ── Fondo: malla tecnológica ───────── */
+  #bgMesh {
+    position: fixed; inset: 0; z-index: -1;
+    pointer-events: none;
+  }
+
+  /* ── Header ─────────────────────────── */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 700; font-size: 17px; letter-spacing: -0.02em;
+    text-decoration: none; color: var(--ink);
+  }
+  .logo span { color: var(--accent); }
+  .nav-right { display: flex; align-items: center; gap: 22px; }
+  .nav-right a {
+    color: var(--ink-dim); text-decoration: none; font-size: 14px;
+    transition: color .2s;
+  }
+  .nav-right a:hover { color: var(--ink); }
+  .theme-btn {
+    background: none; border: 1px solid var(--line); color: var(--ink);
+    width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+    font-size: 15px; display: grid; place-items: center;
+    transition: border-color .2s, transform .2s;
+  }
+  .theme-btn:hover { border-color: var(--ink-dim); transform: rotate(20deg); }
+
+  /* ── Hero ───────────────────────────── */
+  .hero { padding: 110px 0 80px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink-dim); margin-bottom: 28px;
+  }
+  .hero-tag::before {
+    content: ''; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: .35; } }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(42px, 7.5vw, 92px);
+    line-height: 1.02; letter-spacing: -0.035em; font-weight: 700;
+    max-width: 14ch;
+  }
+  h1 em { font-style: normal; color: var(--ink-dim); }
+  .hero p {
+    margin-top: 28px; max-width: 46ch;
+    color: var(--ink-dim); font-size: 17px; line-height: 1.65;
+  }
+
+  /* ── Filtros ────────────────────────── */
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    padding: 0 0 36px;
+  }
+  .filter-btn {
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    padding: 9px 18px; border-radius: 100px; cursor: pointer;
+    background: none; border: 1px solid var(--line); color: var(--ink-dim);
+    transition: all .25s ease;
+  }
+  .filter-btn:hover { color: var(--ink); border-color: var(--ink-dim); }
+  .filter-btn.active {
+    background: var(--ink); color: var(--bg); border-color: var(--ink);
+  }
+
+  /* ── Grid de trabajos ───────────────── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 28px;
+    padding-bottom: 110px;
+  }
+  .card {
+    cursor: pointer;
+    opacity: 0; transform: translateY(24px);
+    animation: rise .6s ease forwards;
+  }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .card.hidden { display: none; }
+  .thumb {
+    position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+    border-radius: var(--radius); background: var(--bg-soft);
+    border: 1px solid var(--line);
+  }
+  .thumb img, .thumb video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .6s cubic-bezier(.2,.7,.2,1), filter .4s;
+  }
+  .card:hover .thumb img, .card:hover .thumb video {
+    transform: scale(1.045);
+  }
+  .play-dot {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    opacity: 0; transition: opacity .3s;
+    background: linear-gradient(to top, rgba(0,0,0,.45), transparent 55%);
+  }
+  .card:hover .play-dot { opacity: 1; }
+  .play-dot span {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--accent); display: grid; place-items: center;
+    transform: scale(.85); transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .card:hover .play-dot span { transform: scale(1); }
+  .play-dot svg { width: 20px; height: 20px; fill: #0e0e0e; margin-left: 3px; }
+  .card-meta {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 14px; padding: 16px 4px 0;
+  }
+  .card-title {
+    font-family: var(--font-display); font-weight: 500;
+    font-size: 17px; letter-spacing: -0.01em;
+  }
+  .card-sub { font-size: 12.5px; color: var(--ink-dim); white-space: nowrap; }
+  .empty-state {
+    grid-column: 1 / -1; text-align: center; padding: 90px 20px;
+    color: var(--ink-dim); font-size: 15px; line-height: 1.7;
+    border: 1px dashed var(--line); border-radius: var(--radius);
+  }
+  .empty-state strong { color: var(--ink); font-weight: 600; }
+  .empty-state code {
+    background: var(--bg-soft); border: 1px solid var(--line);
+    padding: 2px 7px; border-radius: 6px; font-size: 13px;
+  }
+
+  /* ── Lightbox ───────────────────────── */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(8,8,8,.92);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: grid; place-items: center; padding: 4vmin;
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  .lightbox.open { opacity: 1; pointer-events: auto; }
+  .lightbox-inner {
+    width: min(1100px, 100%);
+    transform: scale(.96); transition: transform .3s ease;
+  }
+  .lightbox.open .lightbox-inner { transform: scale(1); }
+  .player {
+    aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
+    background: #000; box-shadow: 0 40px 120px rgba(0,0,0,.6);
+  }
+  .player iframe, .player video { width: 100%; height: 100%; border: 0; display: block; }
+  .lightbox-meta {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 18px 6px 0; color: #f2f0eb;
+  }
+  .lightbox-meta h3 { font-family: var(--font-display); font-weight: 500; font-size: 19px; }
+  .lightbox-meta small { color: #8a8a86; font-size: 13px; }
+  .close-btn {
+    position: fixed; top: 26px; right: 30px;
+    background: none; border: none; cursor: pointer; color: #f2f0eb;
+    font-size: 15px; font-family: var(--font-body);
+    display: flex; align-items: center; gap: 8px; opacity: .75;
+    transition: opacity .2s;
+  }
+  .close-btn:hover { opacity: 1; }
+  .close-btn kbd {
+    border: 1px solid #3a3a3a; border-radius: 5px; padding: 2px 7px;
+    font-size: 11px; font-family: var(--font-body);
+  }
+
+  /* ── About / Footer ─────────────────── */
+  .about {
+    border-top: 1px solid var(--line);
+    padding: 90px 0;
+    display: grid; grid-template-columns: 1fr 1.4fr; gap: 60px;
+  }
+  .about h2 {
+    font-family: var(--font-display); font-size: 28px;
+    letter-spacing: -0.02em; font-weight: 500;
+  }
+  .about p { color: var(--ink-dim); line-height: 1.75; font-size: 15.5px; }
+  .about p + p { margin-top: 16px; }
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 34px 0 44px;
+  }
+  .foot {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 18px;
+    font-size: 13.5px; color: var(--ink-dim);
+  }
+  .foot-links { display: flex; gap: 24px; }
+  .foot-links a {
+    color: var(--ink); text-decoration: none; position: relative;
+  }
+  .foot-links a::after {
+    content: ''; position: absolute; left: 0; bottom: -3px;
+    width: 100%; height: 1px; background: var(--accent);
+    transform: scaleX(0); transform-origin: left; transition: transform .3s;
+  }
+  .foot-links a:hover::after { transform: scaleX(1); }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 0 20px; }
+    .hero { padding: 70px 0 55px; }
+    .about { grid-template-columns: 1fr; gap: 26px; padding: 60px 0; }
+    .grid { grid-template-columns: 1fr; }
+    .nav-right a.nav-work { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgMesh" aria-hidden="true"></canvas>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#">samc<span>.</span>motion</a>
+    <nav class="nav-right">
+      <a class="nav-work" href="#trabajos">Work</a>
+      <a href="#sobre-mi">About</a>
+      <a href="mailto:samcdesigner@gmail.com">Contact</a>
+      <button class="theme-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero wrap">
+  <div class="hero-tag">Motion Designer — Available for projects</div>
+  <h1>Design in <em>motion</em> that tells stories.</h1>
+  <p>2D animation, motion branding and visual direction. Based in Cali, Colombia — working worldwide.</p>
+</section>
+
+<main class="wrap" id="trabajos">
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<section class="wrap about" id="sobre-mi">
+  <h2>About me</h2>
+  <div>
+    <p>I'm Sergio Muñoz — SAMC — a motion designer and UX/UI designer from Cali, Colombia. My work spans 2D animation, character animation and kinetic typography, blending traditional motion workflows with generative AI.</p>
+    <p>Available for freelance and full-time roles. Got a project in mind? Reach out — I'm always open to collaborate.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>© <span id="year"></span> SAMC — Made with coffee and easing curves.</div>
+    <div class="foot-links">
+      <a href="mailto:samcdesigner@gmail.com">Email</a>
+      <a href="https://www.linkedin.com/in/samcdesigner/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.behance.net/SAMCDESIGNER" target="_blank" rel="noopener">Behance</a>
+      <a href="https://vimeo.com/samcdesigner" target="_blank" rel="noopener">Vimeo</a>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button class="close-btn" id="closeBtn">Close <kbd>ESC</kbd></button>
+  <div class="lightbox-inner">
+    <div class="player" id="player"></div>
+    <div class="lightbox-meta">
+      <h3 id="lbTitle"></h3>
+      <small id="lbSub"></small>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   TUS VIDEOS — edita solo esta lista.
+
+   Cada video es un objeto con:
+     title    → nombre de la pieza
+     category → "Branding", "Explainer", "Títulos", "Experimental"... (el que quieras)
+     year     → año
+     type     → "youtube" | "vimeo" | "local"
+     src      → según el tipo:
+                  youtube → el ID del video (lo que va después de watch?v=)
+                  vimeo   → el ID numérico del video
+                  local   → ruta al archivo, ej. "videos/mi_reel.mp4"
+     thumb    → (opcional) imagen de portada propia. Para youtube/vimeo
+                se genera sola; para local se captura del propio video.
+
+   Ejemplos listos para copiar:
+   { title: "Reel 2026",      category: "Reel",      year: 2026, type: "local",   src: "videos/reel_2026.mp4" },
+   { title: "Logo Animation", category: "Branding",  year: 2025, type: "youtube", src: "dQw4w9WgXcQ" },
+   { title: "Title Sequence", category: "Títulos",   year: 2025, type: "vimeo",   src: "76979871" },
+═══════════════════════════════════════════════════════════════ */
+{ title: "Reel 2026";      category: "Reel";      year: 2026; type: "local";   src: "videos/video.mp4" }
+
+const VIDEOS = [
+  { title: "Motion Design Reel", category: "Reel", year: 2026, type: "local", src: "videos/Motion Reel.mp4" },
+  { title: "Generative AI Reel", category: "Reel", year: 2026, type: "local", src: "videos/AI Generative Reel.mp4" },
+];
+
+/* ─── A partir de aquí no necesitas tocar nada ─── */
+
+const grid = document.getElementById('grid');
+const filtersEl = document.getElementById('filters');
+const lightbox = document.getElementById('lightbox');
+const player = document.getElementById('player');
+const lbTitle = document.getElementById('lbTitle');
+const lbSub = document.getElementById('lbSub');
+document.getElementById('year').textContent = new Date().getFullYear();
+
+function thumbFor(v) {
+  if (v.thumb) return v.thumb;
+  if (v.type === 'youtube') return `https://i.ytimg.com/vi/${v.src}/hqdefault.jpg`;
+  if (v.type === 'vimeo') return `https://vumbnail.com/${v.src}.jpg`;
+  return null; // local → se captura del video
+}
+
+function render(filter = 'All') {
+  grid.innerHTML = '';
+  const list = VIDEOS.filter(v => filter === 'All' || v.category === filter);
+
+  if (VIDEOS.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <strong>Your portfolio is ready for videos.</strong><br><br>
+        Open <code>index.html</code>, find the <code>VIDEOS</code> list at the top of the
+        <code>&lt;script&gt;</code> and add your pieces.<br>
+        Local MP4 files go in the <code>videos/</code> folder.
+      </div>`;
+    return;
+  }
+
+  list.forEach((v, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.animationDelay = `${i * 70}ms`;
+    const t = thumbFor(v);
+    card.innerHTML = `
+      <div class="thumb">
+        ${t
+          ? `<img src="${t}" alt="${v.title}" loading="lazy">`
+          : `<video src="${v.src}#t=0.5" preload="metadata" muted playsinline></video>`}
+        <div class="play-dot"><span>
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </span></div>
+      </div>
+      <div class="card-meta">
+        <div class="card-title">${v.title}</div>
+        <div class="card-sub">${v.category} · ${v.year}</div>
+      </div>`;
+    card.addEventListener('click', () => open(v));
+    grid.appendChild(card);
+  });
+}
+
+function buildFilters() {
+  const cats = ['All', ...new Set(VIDEOS.map(v => v.category))];
+  if (VIDEOS.length === 0) { filtersEl.style.display = 'none'; return; }
+  cats.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'filter-btn' + (i === 0 ? ' active' : '');
+    b.textContent = c;
+    b.addEventListener('click', () => {
+      filtersEl.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      render(c);
+    });
+    filtersEl.appendChild(b);
+  });
+}
+
+function open(v) {
+  let el = '';
+  if (v.type === 'youtube') {
+    el = `<iframe src="https://www.youtube-nocookie.com/embed/${v.src}?autoplay=1&rel=0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  } else if (v.type === 'vimeo') {
+    el = `<iframe src="https://player.vimeo.com/video/${v.src}?autoplay=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  } else {
+    el = `<video src="${v.src}" controls autoplay playsinline></video>`;
+  }
+  player.innerHTML = el;
+  lbTitle.textContent = v.title;
+  lbSub.textContent = `${v.category} · ${v.year}`;
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function close() {
+  lightbox.classList.remove('open');
+  player.innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+document.getElementById('closeBtn').addEventListener('click', close);
+lightbox.addEventListener('click', e => { if (e.target === lightbox) close(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+/* Tema claro / oscuro (se recuerda) */
+const themeBtn = document.getElementById('themeBtn');
+const saved = localStorage.getItem('portfolio-theme');
+if (saved) document.documentElement.dataset.theme = saved;
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? '' : 'light';
+  if (next) document.documentElement.dataset.theme = next;
+  else delete document.documentElement.dataset.theme;
+  localStorage.setItem('portfolio-theme', next);
+});
+
+buildFilters();
+render();
+
+/* ─── Fondo: malla tecnológica con partículas ─── */
+(() => {
+  const canvas = document.getElementById('bgMesh');
+  const ctx = canvas.getContext('2d');
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LINK_DIST = 140, MOUSE_DIST = 200;
+  let W, H, particles = [], palette = {};
+  const mouse = { x: null, y: null };
+
+  function hexToRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+  }
+  function readPalette() {
+    const s = getComputedStyle(document.documentElement);
+    palette = {
+      dot: hexToRgb(s.getPropertyValue('--ink-dim').trim()),
+      accent: hexToRgb(s.getPropertyValue('--accent').trim())
+    };
+  }
+  function resize() {
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const count = Math.min(110, Math.floor(W * H / 16000));
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
+      r: Math.random() * 1.5 + .6,
+      glow: Math.random() < .12
+    }));
+  }
+  function step() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+      if (p.y < -10) p.y = H + 10; else if (p.y > H + 10) p.y = -10;
+    }
+    for (let i = 0; i < particles.length; i++) {
+      const a = particles[i];
+      for (let j = i + 1; j < particles.length; j++) {
+        const b = particles[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d = Math.hypot(dx, dy);
+        if (d < LINK_DIST) {
+          ctx.strokeStyle = `rgba(${palette.dot},${(1 - d / LINK_DIST) * .16})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      if (mouse.x !== null) {
+        const d = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+        if (d < MOUSE_DIST) {
+          ctx.strokeStyle = `rgba(${palette.accent},${(1 - d / MOUSE_DIST) * .35})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = a.glow ? `rgba(${palette.accent},.85)` : `rgba(${palette.dot},.55)`;
+      ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+    }
+    if (!REDUCED) requestAnimationFrame(step);
+  }
+
+  readPalette();
+  resize();
+  addEventListener('resize', resize);
+  addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+  new MutationObserver(readPalette)
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  step();
+})();
+</script>
+</body>
+</html>
