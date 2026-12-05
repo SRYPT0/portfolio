@@ -223,6 +223,44 @@
     font-family: var(--font-mono);
   }
 
+
+  /* ── Performance ads (verticales) ──── */
+  .ads-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 22px;
+    font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ink-dim);
+  }
+  .ads-head b { color: var(--accent); font-weight: 400; }
+  .ads-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+    margin-bottom: 110px;
+  }
+  .ad {
+    cursor: pointer; background: var(--bg-soft);
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    transition: border-color .3s, transform .4s cubic-bezier(.2,.7,.1,1);
+  }
+  .ad:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .ad-media { position: relative; aspect-ratio: 9 / 16; background: #000; }
+  .ad-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ad-media .play {
+    position: absolute; right: 12px; bottom: 12px;
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .15em;
+    color: var(--bg); background: var(--accent); padding: 6px 12px; border-radius: 100px;
+  }
+  .ad-info { padding: 16px 18px 18px; }
+  .ad-info .num { font-family: var(--font-mono); font-size: 11px; color: var(--accent); }
+  .ad-info h3 {
+    font-size: 17px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: -.01em; margin: 6px 0 8px;
+  }
+  .ad-info p { font-size: 13.5px; line-height: 1.6; color: var(--ink-dim); }
+  .ad-info .folder-tags { margin-top: 12px; }
+  .player.vertical { aspect-ratio: 9 / 16; height: min(82vh, 900px); margin: 0 auto; }
+  .lightbox-inner.vertical { width: auto; }
+  .lightbox-inner.vertical .lightbox-meta { max-width: calc(min(82vh, 900px) * 9 / 16); margin: 0 auto; gap: 12px; }
+
   /* ── About ──────────────────────────── */
   .about-grid {
     display: grid; grid-template-columns: 1.3fr 1fr; gap: 70px;
@@ -311,6 +349,11 @@
     .folder { margin-bottom: 46px; }
     .folder-media { height: clamp(200px, 38vh, 420px); }
     .sec-head { padding: 70px 0 40px; }
+    .ads-grid { grid-template-columns: 1fr; gap: 30px; margin-bottom: 70px; }
+    .ad { max-width: 420px; margin: 0 auto; width: 100%; }
+  }
+  @media (min-width: 761px) and (max-width: 1000px) {
+    .ads-grid { grid-template-columns: repeat(2, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
     .scanline, .scrl-hint::after, .marquee-track { animation: none; }
@@ -336,7 +379,7 @@
 <section class="hero wrap">
   <div class="hero-meta">
     <span><b>●</b> Available for projects</span>
-    <span>— Motion Design + Generative AI</span>
+    <span>— Performance Ads + Motion Design + Generative AI</span>
   </div>
   <h1>
     Motion<br>
@@ -351,7 +394,7 @@
 
 <div class="marquee">
   <div class="marquee-track" id="marquee">
-    Motion Design <b>//</b> Branding <b>//</b> Generative AI <b>//</b> 2D Animation <b>//</b> Visual Direction <b>//</b>&nbsp;
+    Performance Video Ads <b>//</b> UGC <b>//</b> Motion Design <b>//</b> Branding <b>//</b> Generative AI <b>//</b> 2D Animation <b>//</b> Visual Direction <b>//</b>&nbsp;
   </div>
 </div>
 
@@ -361,6 +404,12 @@
     <h2>Work</h2>
     <span class="count" id="count"></span>
   </div>
+  <div class="ads-head">
+    <span><b>●</b> Performance ads — DTC ecommerce</span>
+    <span>Meta / TikTok — 9:16</span>
+  </div>
+  <div class="ads-grid" id="ads"></div>
+  <div class="ads-head"><span><b>●</b> Reels</span></div>
   <div id="projects"></div>
 </main>
 
@@ -383,6 +432,7 @@
       </ul>
       <h4>Generative AI</h4>
       <ul>
+        <li><b>Seedance / Google Flow</b><span>Video</span></li>
         <li><b>Runway / Kling</b><span>Video</span></li>
         <li><b>Nano Banana</b><span>Image</span></li>
         <li><b>ElevenLabs</b><span>Voice / Audio</span></li>
@@ -454,6 +504,56 @@ const VIDEOS = [
   },
 ];
 
+
+/* ═══ ANUNCIOS (verticales 9:16) — aparecen primero en Work ═══ */
+const ADS = [
+  {
+    title: "Straighten Your Feet",
+    brand: "Sidekick — AxisBoard",
+    src: "videos/ads/SK998.mp4",
+    thumb: "videos/ads/SK998.jpg",
+    desc: "Real footage mixed with animated foot anatomy in After Effects, benefit callouts and a clear product demo.",
+    tags: ["Premiere", "After Effects", "Motion graphics"]
+  },
+  {
+    title: "What If I Told You",
+    brand: "Sidekick — AxisBoard",
+    src: "videos/ads/SK919.mp4",
+    thumb: "videos/ads/SK919.jpg",
+    desc: "Fast-paced UGC ad with bold animated captions, exercise demos and motion graphics showing the ankle muscles at work.",
+    tags: ["UGC", "Kinetic captions", "Premiere"]
+  },
+  {
+    title: "Black Friday Sale",
+    brand: "Sidekick — HipStance",
+    src: "videos/ads/SK1140.mp4",
+    thumb: "videos/ads/SK1140.jpg",
+    desc: "Promo ad with highlighted muscles, animated callouts and a clear 15% OFF offer.",
+    tags: ["Promo", "After Effects", "Offer"]
+  },
+];
+const adsEl = document.getElementById('ads');
+ADS.forEach((a, i) => {
+  const el = document.createElement('article');
+  el.className = 'ad';
+  el.innerHTML = `
+    <div class="ad-media">
+      <video src="${a.src}" poster="${a.thumb}" muted loop playsinline preload="none"></video>
+      <span class="play">PLAY ▸</span>
+    </div>
+    <div class="ad-info">
+      <span class="num">${String(i + 1).padStart(2, '0')}/ — ${a.brand}</span>
+      <h3>${a.title}</h3>
+      <p>${a.desc}</p>
+      <div class="folder-tags">${a.tags.map(x => `<span>${x}</span>`).join('')}</div>
+    </div>`;
+  const vid = el.querySelector('video');
+  el.addEventListener('mouseenter', () => { vid.play().catch(() => {}); });
+  el.addEventListener('mouseleave', () => { vid.pause(); });
+  el.addEventListener('click', () => open({ ...a, type: 'local', vertical: true, role: a.brand, year: 2026 }));
+  adsEl.appendChild(el);
+});
+
 /* ─── A partir de aquí no necesitas tocar nada ─── */
 
 const projectsEl = document.getElementById('projects');
@@ -461,7 +561,7 @@ const lightbox = document.getElementById('lightbox');
 const player = document.getElementById('player');
 document.getElementById('year').textContent = new Date().getFullYear();
 document.getElementById('count').textContent =
-  `[${String(VIDEOS.length).padStart(2, '0')} PIECES]`;
+  `[${String(VIDEOS.length + ADS.length).padStart(2, '0')} PIECES]`;
 
 function thumbFor(v) {
   if (v.thumb) return v.thumb;
@@ -543,6 +643,7 @@ mq.innerHTML += mq.innerHTML;
 /* Lightbox */
 const lbTitle = document.getElementById('lbTitle');
 const lbSub = document.getElementById('lbSub');
+const lbInner = document.querySelector('.lightbox-inner');
 function open(v) {
   let el = '';
   if (v.type === 'youtube') {
@@ -553,6 +654,8 @@ function open(v) {
     el = `<video src="${v.src}" controls autoplay playsinline></video>`;
   }
   player.innerHTML = el;
+  player.classList.toggle('vertical', !!v.vertical);
+  lbInner.classList.toggle('vertical', !!v.vertical);
   lbTitle.textContent = v.title;
   lbSub.textContent = `${(v.role || v.category).toUpperCase()} — ${v.year}`;
   lightbox.classList.add('open');
