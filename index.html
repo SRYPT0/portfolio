@@ -3,672 +3,448 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAMC — Motion Designer</title>
-<meta name="description" content="Motion design portfolio — animation, motion branding and generative AI.">
+<title>Sergio Muñoz — Video Editor & Content Creator</title>
+<meta name="description" content="Sergio Muñoz (SAMC) — video editor and content creator. Performance ads, motion design and generative AI. Cali, Colombia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0a0b0d;
-    --bg-soft: #101214;
-    --ink: #eef2f1;
-    --ink-dim: #6f7876;
-    --line: #1d2124;
-    --accent: #8af5e6;
-    --font-display: 'Space Grotesk', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --bg: #f3f2ee;
+    --ink: #111111;
+    --dim: #77756f;
+    --line: #dddbd4;
+    --accent: #ff4b1f;
+    --sans: 'Inter Tight', system-ui, sans-serif;
+    --serif: 'Instrument Serif', Georgia, serif;
+    --pad: clamp(20px, 4vw, 56px);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     background: var(--bg); color: var(--ink);
-    font-family: var(--font-display);
-    -webkit-font-smoothing: antialiased;
+    font-family: var(--sans); -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
-  ::selection { background: var(--accent); color: var(--bg); }
-  a { color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--ink); color: var(--bg); }
+  em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 
-  /* ── Fondo: retícula técnica ────────── */
-  .bg-grid {
-    position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background-image:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 72px 72px;
-    mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, black 30%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, black 30%, transparent 100%);
-  }
-  .scanline {
-    position: fixed; left: 0; right: 0; height: 1px; z-index: -1;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 35%, transparent), transparent);
-    animation: scan 9s linear infinite; pointer-events: none;
-  }
-  @keyframes scan { from { top: -5%; } to { top: 105%; } }
-
-  /* ── HUD fijo ───────────────────────── */
-  .hud {
-    position: fixed; z-index: 60;
-    font-family: var(--font-mono); font-size: 11px;
-    letter-spacing: .08em; color: var(--ink-dim);
-  }
-  .hud-scrl { left: 26px; bottom: 22px; }
-  .hud-crsr { right: 26px; bottom: 22px; text-align: right; }
-  .hud b { color: var(--accent); font-weight: 500; }
-  .progress {
-    position: fixed; top: 0; left: 0; height: 2px; width: 0%;
-    background: var(--accent); z-index: 70;
-  }
-
-  /* ── Header ─────────────────────────── */
+  /* ── Header ── */
   header {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 22px 26px;
-    mix-blend-mode: difference;
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px var(--pad);
+    mix-blend-mode: difference; color: #fff;
   }
-  .logo {
-    font-weight: 700; font-size: 15px; letter-spacing: .02em;
-    text-decoration: none;
-  }
-  nav { display: flex; gap: 26px; font-family: var(--font-mono); font-size: 11.5px; }
-  nav a {
-    text-decoration: none; letter-spacing: .06em; text-transform: uppercase;
-    opacity: .65; transition: opacity .2s;
-  }
+  .logo { font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+  nav { display: flex; gap: 28px; font-size: 13.5px; }
+  nav a { opacity: .75; transition: opacity .2s; }
   nav a:hover { opacity: 1; }
-  nav a span { color: var(--accent); margin-right: 4px; }
+  .bar { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 60; }
 
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 26px; }
+  .label {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim);
+    display: flex; gap: 14px; align-items: center;
+  }
+  .label b { color: var(--accent); font-weight: 600; }
 
-  /* ── Hero ───────────────────────────── */
-  .hero {
-    min-height: 100svh; display: flex; flex-direction: column;
-    justify-content: center; padding-top: 90px;
+  /* ── Hero (sticky + phone that rises) ── */
+  .hero { height: 220vh; position: relative; }
+  .hero-sticky {
+    position: sticky; top: 0; height: 100svh; overflow: hidden;
+    display: grid; place-items: center; padding: 0 var(--pad);
   }
-  .hero-meta {
-    font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--ink-dim); margin-bottom: 34px;
-    display: flex; gap: 14px; flex-wrap: wrap;
-  }
-  .hero-meta b { color: var(--accent); font-weight: 400; }
+  .hero-text { text-align: center; will-change: transform, opacity; }
+  .hero-text .label { justify-content: center; margin-bottom: 28px; }
   .hero h1 {
-    font-size: clamp(52px, 11vw, 150px);
-    line-height: .92; letter-spacing: -.04em; font-weight: 700;
-    text-transform: uppercase;
+    font-size: clamp(48px, 9.5vw, 150px); line-height: .95;
+    letter-spacing: -.045em; font-weight: 600;
   }
-  .hero h1 .outline {
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--ink);
+  .hero h1 em { letter-spacing: -.02em; }
+  .hero p { margin: 28px auto 0; max-width: 46ch; color: var(--dim); font-size: 17px; line-height: 1.6; }
+  .phone {
+    position: absolute; left: 50%; top: 50%;
+    width: min(300px, 62vw); aspect-ratio: 9 / 16;
+    border-radius: 28px; overflow: hidden; background: #000;
+    box-shadow: 0 40px 80px -20px rgba(0,0,0,.35);
+    transform: translate(-50%, 70vh) rotate(6deg);
+    will-change: transform;
   }
-  .hero h1 .accent { color: var(--accent); }
-  .hero-foot {
-    margin-top: 60px; display: flex; justify-content: space-between;
-    align-items: flex-end; gap: 30px; flex-wrap: wrap;
+  .phone video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .scroll-cue {
+    position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim);
   }
-  .hero-foot p {
-    max-width: 40ch; color: var(--ink-dim); font-size: 15px; line-height: 1.7;
-  }
-  .scrl-hint {
-    font-family: var(--font-mono); font-size: 11px; letter-spacing: .2em;
-    color: var(--ink-dim); text-transform: uppercase;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .scrl-hint::after {
-    content: ''; width: 1px; height: 44px; background: var(--ink-dim);
-    animation: drop 1.8s ease-in-out infinite;
-  }
-  @keyframes drop { 50% { transform: scaleY(.35); transform-origin: top; } }
 
-  /* ── Marquee ────────────────────────── */
-  .marquee {
-    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-    overflow: hidden; white-space: nowrap; padding: 14px 0;
+  /* ── Section heads ── */
+  .sec { padding: 0 var(--pad); }
+  .sec-head {
+    display: grid; grid-template-columns: auto 1fr; gap: 10px 40px; align-items: end;
+    padding: 18vh 0 7vh; border-bottom: 1px solid var(--line); margin-bottom: 6vh;
   }
+  .sec-head .num { font-family: var(--serif); font-size: clamp(60px, 9vw, 130px); line-height: .8; color: var(--accent); }
+  .sec-head h2 { font-size: clamp(36px, 6vw, 88px); letter-spacing: -.04em; font-weight: 600; line-height: .95; }
+  .sec-head p { grid-column: 2; color: var(--dim); max-width: 52ch; font-size: 16px; line-height: 1.6; }
+
+  /* ── Ads: vertical scroll → horizontal track ── */
+  .ads { height: 300vh; position: relative; }
+  .ads-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; align-items: center; }
+  .ads-track::after { content: ''; flex: 0 0 1px; }
+  .ads-track { display: flex; gap: clamp(24px, 4vw, 60px); padding: 0 var(--pad); will-change: transform; }
+  .ad-intro { flex: 0 0 min(420px, 80vw); align-self: center; }
+  .ad-intro h3 { font-size: clamp(30px, 3.6vw, 52px); letter-spacing: -.035em; line-height: 1; font-weight: 600; margin: 18px 0; }
+  .ad-intro p { color: var(--dim); line-height: 1.6; }
+  .ad-intro .hint { margin-top: 26px; font-size: 13px; color: var(--ink); }
+  .ad { flex: 0 0 auto; width: min(330px, 70vw); cursor: pointer; }
+  .ad-media {
+    aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #000; position: relative;
+    transition: transform .5s cubic-bezier(.2,.7,.1,1), box-shadow .5s;
+  }
+  .ad:hover .ad-media { transform: translateY(-8px); box-shadow: 0 30px 60px -25px rgba(0,0,0,.4); }
+  .ad-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sound {
+    position: absolute; left: 14px; bottom: 14px; font-size: 12px; font-weight: 500;
+    background: rgba(255,255,255,.92); color: var(--ink); padding: 7px 13px; border-radius: 100px;
+  }
+  .ad-info { padding: 18px 4px 0; }
+  .ad-info small { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  .ad-info h4 { font-size: 21px; letter-spacing: -.02em; font-weight: 600; margin: 6px 0 8px; }
+  .ad-info p { font-size: 14px; color: var(--dim); line-height: 1.55; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tags span { font-size: 11.5px; border: 1px solid var(--line); border-radius: 100px; padding: 4px 10px; color: var(--dim); }
+
+  /* ── Reels: frame expands on scroll ── */
+  .reel { height: 220vh; position: relative; }
+  .reel-sticky { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; overflow: hidden; }
+  .reel-frame {
+    width: 100vw; height: 100svh; overflow: hidden; background: #000;
+    clip-path: inset(22% 26% 22% 26% round 24px);
+    will-change: clip-path;
+  }
+  .reel-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .reel-caption {
+    position: absolute; left: var(--pad); right: var(--pad); bottom: 32px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
+    color: #fff; opacity: 0; transition: opacity .4s; pointer-events: none;
+  }
+  .reel-caption.on { opacity: 1; pointer-events: auto; }
+  .reel-caption h4 { font-size: clamp(22px, 3vw, 40px); letter-spacing: -.03em; font-weight: 600; text-shadow: 0 2px 20px rgba(0,0,0,.4); }
+  .btn {
+    display: inline-flex; gap: 8px; align-items: center;
+    background: #fff; color: var(--ink); font-size: 14px; font-weight: 500;
+    padding: 12px 20px; border-radius: 100px; cursor: pointer; border: 0; font-family: inherit;
+  }
+  .btn.dark { background: var(--ink); color: var(--bg); }
+
+  /* ── Tools ── */
+  .tools { padding: 18vh var(--pad) 0; }
+  .tools-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+  .tool { padding: 26px 0 26px; border-bottom: 1px solid var(--line); }
+  .tool b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+  .tool span { font-size: 13.5px; color: var(--dim); }
+  .marquee { overflow: hidden; white-space: nowrap; padding: 13vh 0 0; }
   .marquee-track {
-    display: inline-block; animation: slide 22s linear infinite;
-    font-family: var(--font-mono); font-size: 12px; letter-spacing: .18em;
-    text-transform: uppercase; color: var(--ink-dim);
+    display: inline-block; animation: slide 30s linear infinite;
+    font-size: clamp(50px, 9vw, 140px); font-weight: 600; letter-spacing: -.045em; color: var(--ink);
   }
-  .marquee-track b { color: var(--accent); font-weight: 400; margin: 0 18px; }
+  .marquee-track em { color: var(--accent); margin: 0 .25em; }
   @keyframes slide { to { transform: translateX(-50%); } }
 
-  /* ── Secciones ──────────────────────── */
-  .sec-head {
-    display: flex; align-items: baseline; gap: 18px;
-    padding: 110px 0 60px;
+  /* ── About + Contact ── */
+  .about { padding: 18vh var(--pad); display: grid; grid-template-columns: 1fr 1.4fr; gap: 6vw; }
+  .about p.big { font-size: clamp(24px, 3vw, 40px); line-height: 1.25; letter-spacing: -.025em; }
+  .about p.big + p { margin-top: 24px; color: var(--dim); line-height: 1.65; max-width: 56ch; }
+  .contact { background: var(--ink); color: var(--bg); padding: 16vh var(--pad) 40px; border-radius: 28px 28px 0 0; }
+  .contact .label { color: #8b8983; }
+  .contact a.mail {
+    display: block; margin: 28px 0 60px;
+    font-size: clamp(32px, 7vw, 110px); font-weight: 600; letter-spacing: -.045em; line-height: 1;
+    word-break: break-all; transition: color .3s;
   }
-  .sec-head .num {
-    font-family: var(--font-mono); font-size: 13px; color: var(--accent);
-    letter-spacing: .1em;
-  }
-  .sec-head h2 {
-    font-size: clamp(30px, 5vw, 54px); text-transform: uppercase;
-    letter-spacing: -.02em; font-weight: 700;
-  }
-  .sec-head .count {
-    font-family: var(--font-mono); font-size: 12px; color: var(--ink-dim);
-    margin-left: auto;
-  }
+  .contact a.mail:hover { color: var(--accent); }
+  .contact-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; font-size: 14px; color: #8b8983; border-top: 1px solid #2a2a2a; padding-top: 26px; }
+  .contact-foot nav { mix-blend-mode: normal; }
+  .contact-foot a:hover { color: var(--bg); }
 
-  /* ── Proyectos: pila de folders ─────── */
-  #projects { position: relative; padding-bottom: 50px; }
-  .folder {
-    position: sticky;
-    cursor: pointer;
-    margin-bottom: 70px;
-    transform-origin: 50% 0;
-    will-change: transform, filter;
-  }
-  .folder:last-child { margin-bottom: 0; }
-  .folder-tab {
-    display: inline-flex; align-items: baseline; gap: 16px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line); border-bottom: none;
-    border-radius: 12px 12px 0 0;
-    padding: 13px 24px 12px;
-    position: relative; top: 1px;
-  }
-  .folder-tab .num { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
-  .folder-tab h3 {
-    font-size: clamp(15px, 2.2vw, 23px); font-weight: 500;
-    letter-spacing: -.01em; text-transform: uppercase;
-  }
-  .folder-tab .year { font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); }
-  .folder-body {
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
-    border-radius: 0 12px 12px 12px;
-    overflow: hidden;
-    box-shadow: 0 -18px 50px rgba(0,0,0,.45);
-  }
-  .folder-media {
-    position: relative; overflow: hidden;
-    height: clamp(280px, 52vh, 600px);
-  }
-  .folder-media img, .folder-media video {
-    width: 100%; height: 100%; object-fit: cover; display: block;
-    transition: transform .8s cubic-bezier(.2,.7,.1,1);
-  }
-  .folder:hover .folder-media img, .folder:hover .folder-media video { transform: scale(1.04); }
-  .folder-media::after {
-    content: 'PLAY ▸'; position: absolute; right: 18px; bottom: 14px;
-    font-family: var(--font-mono); font-size: 11px; letter-spacing: .15em;
-    color: var(--bg); background: var(--accent); padding: 7px 13px;
-    border-radius: 100px; opacity: 0; transform: translateY(8px);
-    transition: all .35s ease;
-  }
-  .folder:hover .folder-media::after { opacity: 1; transform: none; }
-  .folder-foot {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 16px; flex-wrap: wrap;
-    padding: 15px 22px;
-    border-top: 1px solid var(--line);
-  }
-  .folder-tags { display: flex; gap: 8px; flex-wrap: wrap; }
-  .folder-tags span {
-    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em;
-    text-transform: uppercase; color: var(--ink-dim);
-    border: 1px solid var(--line); border-radius: 100px; padding: 4px 11px;
-  }
-  .folder-foot .cat {
-    font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--ink-dim);
-  }
-  .empty-state {
-    text-align: center; padding: 80px 20px; color: var(--ink-dim);
-    border: 1px dashed var(--line); border-radius: 10px;
-    font-size: 14.5px; line-height: 1.8; margin-bottom: 120px;
-    font-family: var(--font-mono);
-  }
+  /* ── Reveal ── */
+  .rv { opacity: 0; transform: translateY(40px); transition: opacity 1s cubic-bezier(.2,.7,.1,1), transform 1s cubic-bezier(.2,.7,.1,1); }
+  .rv.in { opacity: 1; transform: none; }
 
-
-  /* ── Performance ads (verticales) ──── */
-  .ads-head {
-    display: flex; justify-content: space-between; align-items: baseline;
-    gap: 16px; flex-wrap: wrap; margin-bottom: 22px;
-    font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--ink-dim);
-  }
-  .ads-head b { color: var(--accent); font-weight: 400; }
-  .ads-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
-    margin-bottom: 110px;
-  }
-  .ad {
-    cursor: pointer; background: var(--bg-soft);
-    border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
-    transition: border-color .3s, transform .4s cubic-bezier(.2,.7,.1,1);
-  }
-  .ad:hover { border-color: var(--accent); transform: translateY(-4px); }
-  .ad-media { position: relative; aspect-ratio: 9 / 16; background: #000; }
-  .ad-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .ad-media .play {
-    position: absolute; right: 12px; bottom: 12px;
-    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .15em;
-    color: var(--bg); background: var(--accent); padding: 6px 12px; border-radius: 100px;
-  }
-  .ad-info { padding: 16px 18px 18px; }
-  .ad-info .num { font-family: var(--font-mono); font-size: 11px; color: var(--accent); }
-  .ad-info h3 {
-    font-size: 17px; font-weight: 500; text-transform: uppercase;
-    letter-spacing: -.01em; margin: 6px 0 8px;
-  }
-  .ad-info p { font-size: 13.5px; line-height: 1.6; color: var(--ink-dim); }
-  .ad-info .folder-tags { margin-top: 12px; }
-  .player.vertical { aspect-ratio: 9 / 16; height: min(82vh, 900px); margin: 0 auto; }
-  .lightbox-inner.vertical { width: auto; }
-  .lightbox-inner.vertical .lightbox-meta { max-width: calc(min(82vh, 900px) * 9 / 16); margin: 0 auto; gap: 12px; }
-
-  /* ── About ──────────────────────────── */
-  .about-grid {
-    display: grid; grid-template-columns: 1.3fr 1fr; gap: 70px;
-    padding-bottom: 130px;
-  }
-  .about-grid > div:first-child p {
-    font-size: clamp(19px, 2.4vw, 27px); line-height: 1.5;
-    letter-spacing: -.01em;
-  }
-  .about-grid > div:first-child p + p { margin-top: 22px; color: var(--ink-dim); }
-  .stack h4 {
-    font-family: var(--font-mono); font-size: 11px; letter-spacing: .15em;
-    text-transform: uppercase; color: var(--accent); margin: 26px 0 12px;
-  }
-  .stack h4:first-child { margin-top: 6px; }
-  .stack ul { list-style: none; }
-  .stack li {
-    padding: 9px 0; border-bottom: 1px solid var(--line);
-    font-size: 14.5px; color: var(--ink-dim);
-    display: flex; justify-content: space-between;
-  }
-  .stack li b { color: var(--ink); font-weight: 500; }
-
-  /* ── Contacto ───────────────────────── */
-  .contact { padding-bottom: 150px; }
-  .contact a.big {
-    display: block; text-decoration: none;
-    font-size: clamp(34px, 6.5vw, 90px); font-weight: 700;
-    text-transform: uppercase; letter-spacing: -.03em;
-    color: transparent; -webkit-text-stroke: 1.5px var(--ink);
-    transition: color .35s ease;
-    word-break: break-all;
-  }
-  .contact a.big:hover { color: var(--accent); -webkit-text-stroke-color: var(--accent); }
-  .contact-links {
-    display: flex; gap: 28px; margin-top: 40px;
-    font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em;
-    text-transform: uppercase;
-  }
-  .contact-links a { color: var(--ink-dim); text-decoration: none; transition: color .2s; }
-  .contact-links a:hover { color: var(--accent); }
-
-  footer {
-    border-top: 1px solid var(--line); padding: 26px;
-    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim);
-    letter-spacing: .08em; text-transform: uppercase;
-  }
-  footer a { color: var(--ink-dim); }
-  footer a:hover { color: var(--accent); }
-
-  /* ── Lightbox ───────────────────────── */
-  .lightbox {
-    position: fixed; inset: 0; z-index: 100;
-    background: rgba(6,7,8,.94);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  /* ── Lightbox ── */
+  .lb {
+    position: fixed; inset: 0; z-index: 100; background: rgba(17,17,17,.92);
     display: grid; place-items: center; padding: 4vmin;
-    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
   }
-  .lightbox.open { opacity: 1; pointer-events: auto; }
-  .lightbox-inner { width: min(1100px, 100%); transform: scale(.97); transition: transform .3s; }
-  .lightbox.open .lightbox-inner { transform: none; }
-  .player {
-    aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000;
-  }
-  .player iframe, .player video { width: 100%; height: 100%; border: 0; display: block; }
-  .lightbox-meta {
-    display: flex; justify-content: space-between; align-items: baseline;
-    padding: 16px 4px 0; font-family: var(--font-mono);
-  }
-  .lightbox-meta h3 { font-family: var(--font-display); font-size: 18px; text-transform: uppercase; }
-  .lightbox-meta small { font-size: 11px; color: var(--ink-dim); letter-spacing: .1em; }
-  .close-btn {
-    position: fixed; top: 22px; right: 26px; z-index: 101;
-    background: none; border: 1px solid var(--line); color: var(--ink);
-    font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em;
-    padding: 9px 16px; border-radius: 100px; cursor: pointer;
-    transition: border-color .2s, color .2s;
-  }
-  .close-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .lb.open { opacity: 1; pointer-events: auto; }
+  .lb video { max-width: 100%; max-height: 86vh; border-radius: 16px; background: #000; }
+  .lb .close { position: fixed; top: 20px; right: var(--pad); }
 
   @media (max-width: 760px) {
-    nav a:not(:nth-child(-n+2)) { display: none; }
-    .about-grid { grid-template-columns: 1fr; gap: 40px; }
-    .hud-crsr { display: none; }
-    .folder { margin-bottom: 46px; }
-    .folder-media { height: clamp(200px, 38vh, 420px); }
-    .sec-head { padding: 70px 0 40px; }
-    .ads-grid { grid-template-columns: 1fr; gap: 30px; margin-bottom: 70px; }
-    .ad { max-width: 420px; margin: 0 auto; width: 100%; }
-  }
-  @media (min-width: 761px) and (max-width: 1000px) {
-    .ads-grid { grid-template-columns: repeat(2, 1fr); }
+    header nav a:not(:last-child) { display: none; }
+    .reel-frame video { object-fit: contain; }
+    .contact a.mail { font-size: 9vw; word-break: normal; }
+    .sec-head { grid-template-columns: 1fr; padding-top: 12vh; }
+    .sec-head p { grid-column: 1; }
+    .ads { height: auto; }
+    .ads-sticky { position: static; height: auto; display: block; padding-bottom: 8vh; }
+    .ads-track { transform: none !important; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; }
+    .ad, .ad-intro { scroll-snap-align: center; }
+    .ad-intro { flex-basis: 78vw; }
+    .tools-grid { grid-template-columns: 1fr 1fr; }
+    .about { grid-template-columns: 1fr; }
+    .reel-caption { flex-direction: column; align-items: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .scanline, .scrl-hint::after, .marquee-track { animation: none; }
-    .folder-media img, .folder-media video { transition: none; }
+    .marquee-track { animation: none; }
+    .rv { opacity: 1; transform: none; transition: none; }
   }
 </style>
 </head>
 <body>
-
-<div class="bg-grid"></div>
-<div class="scanline"></div>
-<div class="progress" id="progress"></div>
+<div class="bar" id="bar"></div>
 
 <header>
-  <a class="logo" href="#">samc<span style="color:var(--accent)">.</span>motion</a>
+  <a class="logo" href="#top">Sergio Muñoz</a>
   <nav>
-    <a href="#trabajos"><span>01/</span>Work</a>
-    <a href="#sobre-mi"><span>02/</span>About</a>
-    <a href="#contacto"><span>03/</span>Contact</a>
+    <a href="#ads">Ads</a>
+    <a href="#motion">Motion</a>
+    <a href="#ai">AI</a>
+    <a href="#contact">Contact</a>
   </nav>
 </header>
 
-<section class="hero wrap">
-  <div class="hero-meta">
-    <span><b>●</b> Available for projects</span>
-    <span>— Performance Ads + Motion Design + Generative AI</span>
-  </div>
-  <h1>
-    Motion<br>
-    <span class="outline">Design</span><br>
-    &amp; <span class="accent">AI.</span>
-  </h1>
-  <div class="hero-foot">
-    <p>Animation, motion branding and visual direction powered by generative AI. Based in Cali, Colombia — working worldwide.</p>
-    <div class="scrl-hint">Scroll</div>
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-sticky">
+    <div class="hero-text" id="heroText">
+      <div class="label"><b>●</b> Available for full-time &amp; freelance</div>
+      <h1>I edit ads that<br><em>stop the scroll.</em></h1>
+      <p>Video editor &amp; content creator. Performance ads, motion design and generative AI for ecommerce brands. Based in Cali, Colombia.</p>
+    </div>
+    <div class="phone" id="phone">
+      <video src="videos/ads/SK919.mp4" poster="videos/ads/SK919.jpg" muted loop playsinline autoplay preload="metadata"></video>
+    </div>
+    <div class="scroll-cue" id="cue">Scroll ↓</div>
   </div>
 </section>
 
-<div class="marquee">
-  <div class="marquee-track" id="marquee">
-    Performance Video Ads <b>//</b> UGC <b>//</b> Motion Design <b>//</b> Branding <b>//</b> Generative AI <b>//</b> 2D Animation <b>//</b> Visual Direction <b>//</b>&nbsp;
+<!-- 01 ADS -->
+<div class="sec" id="ads">
+  <div class="sec-head rv">
+    <span class="num">01</span>
+    <h2>Performance Ads</h2>
+    <p>UGC and direct-response ads for DTC ecommerce brands on Meta and TikTok. Hooks, pacing, captions and motion graphics built to convert.</p>
   </div>
 </div>
-
-<main class="wrap" id="trabajos">
-  <div class="sec-head">
-    <span class="num">01/</span>
-    <h2>Work</h2>
-    <span class="count" id="count"></span>
-  </div>
-  <div class="ads-head">
-    <span><b>●</b> Performance ads — DTC ecommerce</span>
-    <span>Meta / TikTok — 9:16</span>
-  </div>
-  <div class="ads-grid" id="ads"></div>
-  <div class="ads-head"><span><b>●</b> Reels</span></div>
-  <div id="projects"></div>
-</main>
-
-<section class="wrap" id="sobre-mi">
-  <div class="sec-head">
-    <span class="num">02/</span>
-    <h2>About</h2>
-  </div>
-  <div class="about-grid">
-    <div>
-      <p>I'm Sergio Muñoz — SAMC — a motion designer and UX/UI designer from Cali, Colombia. My work spans 2D animation, character animation and kinetic typography, blending traditional motion workflows with generative AI to produce more, faster — without losing art direction.</p>
-      <p>Available for freelance and full-time roles. Got a project in mind? Reach out — I'm always open to collaborate.</p>
-    </div>
-    <div class="stack">
-      <h4>Tools</h4>
-      <ul>
-        <li><b>After Effects</b><span>Animation / Compositing</span></li>
-        <li><b>Premiere</b><span>Editing</span></li>
-        <li><b>Illustrator</b><span>Design</span></li>
-      </ul>
-      <h4>Generative AI</h4>
-      <ul>
-        <li><b>Seedance / Google Flow</b><span>Video</span></li>
-        <li><b>Runway / Kling</b><span>Video</span></li>
-        <li><b>Nano Banana</b><span>Image</span></li>
-        <li><b>ElevenLabs</b><span>Voice / Audio</span></li>
-      </ul>
+<section class="ads" id="adsScroll">
+  <div class="ads-sticky">
+    <div class="ads-track" id="adsTrack">
+      <div class="ad-intro">
+        <div class="label"><b>●</b> Selected ads — 9:16</div>
+        <h3>Real footage,<br><em>edited to sell.</em></h3>
+        <p>More than 20 ad concepts delivered for Sidekick since November 2026, each with several hook versions for testing.</p>
+        <p class="hint">Tap any ad to watch with sound →</p>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="wrap contact" id="contacto">
-  <div class="sec-head">
-    <span class="num">03/</span>
-    <h2>Contact</h2>
+<!-- 02 MOTION -->
+<div class="sec" id="motion">
+  <div class="sec-head rv">
+    <span class="num">02</span>
+    <h2>Motion Design</h2>
+    <p>2D animation, kinetic typography and motion branding in After Effects.</p>
   </div>
-  <a class="big" href="mailto:samcdesigner@gmail.com">samcdesigner<wbr>@gmail.com</a>
-  <div class="contact-links">
-    <a href="https://www.linkedin.com/in/samcdesigner/" target="_blank" rel="noopener">LinkedIn</a>
-    <a href="https://www.behance.net/SAMCDESIGNER" target="_blank" rel="noopener">Behance</a>
-    <a href="https://vimeo.com/samcdesigner" target="_blank" rel="noopener">Vimeo</a>
+</div>
+<section class="reel" data-reel>
+  <div class="reel-sticky">
+    <div class="reel-frame"><video src="videos/Motion Reel.mp4#t=0.1" muted loop playsinline preload="metadata"></video></div>
+    <div class="reel-caption">
+      <h4>Motion Design Reel</h4>
+      <button class="btn" data-open="videos/Motion Reel.mp4">Watch with sound ▸</button>
+    </div>
   </div>
 </section>
 
-<footer>
-  <span>© <span id="year"></span> SAMC — Motion Designer</span>
-  <a href="classic.html">Classic version →</a>
-</footer>
-
-<div class="hud hud-scrl">SCRL <b id="scrlVal">0.00</b></div>
-<div class="hud hud-crsr">CRSR <b id="crsrVal">0.000 / 0.000</b></div>
-
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
-  <button class="close-btn" id="closeBtn">CLOSE [ESC]</button>
-  <div class="lightbox-inner">
-    <div class="player" id="player"></div>
-    <div class="lightbox-meta">
-      <h3 id="lbTitle"></h3>
-      <small id="lbSub"></small>
+<!-- 03 AI -->
+<div class="sec" id="ai">
+  <div class="sec-head rv">
+    <span class="num">03</span>
+    <h2>Generative AI</h2>
+    <p>AI images, video and voice to fill missing shots, test more hooks and produce faster, always with art direction.</p>
+  </div>
+</div>
+<section class="reel" data-reel>
+  <div class="reel-sticky">
+    <div class="reel-frame"><video src="videos/AI Generative Reel.mp4#t=0.1" muted loop playsinline preload="metadata"></video></div>
+    <div class="reel-caption">
+      <h4>Generative AI Reel</h4>
+      <button class="btn" data-open="videos/AI Generative Reel.mp4">Watch with sound ▸</button>
     </div>
   </div>
+</section>
+
+<!-- TOOLS -->
+<section class="tools">
+  <div class="label rv" style="margin-bottom:26px"><b>●</b> Toolkit</div>
+  <div class="tools-grid rv">
+    <div class="tool"><b>Premiere Pro</b><span>Editing</span></div>
+    <div class="tool"><b>After Effects</b><span>Motion / Compositing</span></div>
+    <div class="tool"><b>Illustrator</b><span>Design</span></div>
+    <div class="tool"><b>CapCut</b><span>Social edits</span></div>
+    <div class="tool"><b>Seedance / Google Flow</b><span>AI video</span></div>
+    <div class="tool"><b>Nano Banana</b><span>AI image</span></div>
+    <div class="tool"><b>ElevenLabs</b><span>AI voice</span></div>
+    <div class="tool"><b>Gemini / Whisper</b><span>Analysis &amp; captions</span></div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="mq">Edit <em>·</em> Create <em>·</em> Animate <em>·</em> Test <em>·</em>&nbsp;</div>
+</div>
+
+<!-- ABOUT -->
+<section class="about">
+  <div class="label rv"><b>●</b> About</div>
+  <div class="rv">
+    <p class="big">I'm Sergio Muñoz, a video editor and content creator who blends <em>editing craft</em> with performance thinking and generative AI.</p>
+    <p>I turn raw creator footage into ads with clear hooks, tight pacing and clean motion graphics. Background in motion and UX/UI design. Available for full-time and freelance roles, working with teams across the Americas.</p>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="label"><b>●</b> Let's work together</div>
+  <a class="mail" href="mailto:samcdesigner@gmail.com">samcdesigner@<wbr>gmail.com</a>
+  <div class="contact-foot">
+    <nav>
+      <a href="https://www.linkedin.com/in/samcdesigner/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.behance.net/SAMCDESIGNER" target="_blank" rel="noopener">Behance</a>
+      <a href="https://vimeo.com/samcdesigner" target="_blank" rel="noopener">Vimeo</a>
+    </nav>
+    <span>© <span id="year"></span> Sergio Muñoz — <a href="classic.html">Classic version</a></span>
+  </div>
+</section>
+
+<div class="lb" id="lb">
+  <button class="btn close" id="lbClose">Close ✕</button>
+  <div id="lbBody"></div>
 </div>
 
 <script>
-/* ═══════════════════════════════════════════════════════════════
-   TUS PROYECTOS — misma estructura que index.html, con campos extra:
-     role  → tu rol en el proyecto ("Dirección + Animación")
-     tools → herramientas usadas ["After Effects", "Runway"]
-     client→ cliente o contexto ("Proyecto personal", "Empresa X")
-═══════════════════════════════════════════════════════════════ */
-
-const VIDEOS = [
-  {
-    title: "Motion Design Reel",
-    category: "Reel",
-    year: 2026,
-    type: "local",
-    src: "videos/Motion Reel.mp4",
-    role: "Direction + Animation",
-    tools: ["After Effects", "Premiere", "Illustrator"],
-    client: "Selected Work"
-  },
-  {
-    title: "Generative AI Reel",
-    category: "Reel",
-    year: 2026,
-    type: "local",
-    src: "videos/AI Generative Reel.mp4",
-    role: "Creative Direction",
-    tools: ["Generative AI", "After Effects"],
-    client: "Selected Work"
-  },
-];
-
-
-/* ═══ ANUNCIOS (verticales 9:16) — aparecen primero en Work ═══ */
+/* ═══ ANUNCIOS — edita esta lista para cambiar los videos verticales ═══ */
 const ADS = [
-  {
-    title: "Straighten Your Feet",
-    brand: "Sidekick — AxisBoard",
-    src: "videos/ads/SK998.mp4",
-    thumb: "videos/ads/SK998.jpg",
+  { title: "Straighten Your Feet", brand: "Sidekick · AxisBoard", src: "videos/ads/SK998.mp4", thumb: "videos/ads/SK998.jpg",
     desc: "Real footage mixed with animated foot anatomy in After Effects, benefit callouts and a clear product demo.",
-    tags: ["Premiere", "After Effects", "Motion graphics"]
-  },
-  {
-    title: "What If I Told You",
-    brand: "Sidekick — AxisBoard",
-    src: "videos/ads/SK919.mp4",
-    thumb: "videos/ads/SK919.jpg",
+    tags: ["Premiere", "After Effects", "Motion graphics"] },
+  { title: "What If I Told You", brand: "Sidekick · AxisBoard", src: "videos/ads/SK919.mp4", thumb: "videos/ads/SK919.jpg",
     desc: "Fast-paced UGC ad with bold animated captions, exercise demos and motion graphics showing the ankle muscles at work.",
-    tags: ["UGC", "Kinetic captions", "Premiere"]
-  },
-  {
-    title: "Black Friday Sale",
-    brand: "Sidekick — HipStance",
-    src: "videos/ads/SK1140.mp4",
-    thumb: "videos/ads/SK1140.jpg",
+    tags: ["UGC", "Kinetic captions", "Premiere"] },
+  { title: "Black Friday Sale", brand: "Sidekick · HipStance", src: "videos/ads/SK1140.mp4", thumb: "videos/ads/SK1140.jpg",
     desc: "Promo ad with highlighted muscles, animated callouts and a clear 15% OFF offer.",
-    tags: ["Promo", "After Effects", "Offer"]
-  },
+    tags: ["Promo", "After Effects", "Offer"] },
 ];
-const adsEl = document.getElementById('ads');
-ADS.forEach((a, i) => {
+
+const track = document.getElementById('adsTrack');
+ADS.forEach(a => {
   const el = document.createElement('article');
   el.className = 'ad';
   el.innerHTML = `
     <div class="ad-media">
       <video src="${a.src}" poster="${a.thumb}" muted loop playsinline preload="none"></video>
-      <span class="play">PLAY ▸</span>
+      <span class="sound">▸ Sound on</span>
     </div>
     <div class="ad-info">
-      <span class="num">${String(i + 1).padStart(2, '0')}/ — ${a.brand}</span>
-      <h3>${a.title}</h3>
+      <small>${a.brand}</small>
+      <h4>${a.title}</h4>
       <p>${a.desc}</p>
-      <div class="folder-tags">${a.tags.map(x => `<span>${x}</span>`).join('')}</div>
+      <div class="tags">${a.tags.map(t => `<span>${t}</span>`).join('')}</div>
     </div>`;
-  const vid = el.querySelector('video');
-  el.addEventListener('mouseenter', () => { vid.play().catch(() => {}); });
-  el.addEventListener('mouseleave', () => { vid.pause(); });
-  el.addEventListener('click', () => open({ ...a, type: 'local', vertical: true, role: a.brand, year: 2026 }));
-  adsEl.appendChild(el);
+  el.addEventListener('click', () => openVideo(a.src));
+  track.appendChild(el);
 });
 
-/* ─── A partir de aquí no necesitas tocar nada ─── */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = () => innerWidth <= 760;
+const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+const ease = t => 1 - Math.pow(1 - t, 3);
 
-const projectsEl = document.getElementById('projects');
-const lightbox = document.getElementById('lightbox');
-const player = document.getElementById('player');
-document.getElementById('year').textContent = new Date().getFullYear();
-document.getElementById('count').textContent =
-  `[${String(VIDEOS.length + ADS.length).padStart(2, '0')} PIECES]`;
-
-function thumbFor(v) {
-  if (v.thumb) return v.thumb;
-  if (v.type === 'youtube') return `https://i.ytimg.com/vi/${v.src}/hqdefault.jpg`;
-  if (v.type === 'vimeo') return `https://vumbnail.com/${v.src}.jpg`;
-  return null;
+/* progreso 0→1 de una sección alta con hijo sticky */
+function progress(sec) {
+  const r = sec.getBoundingClientRect();
+  return clamp(-r.top / (r.height - innerHeight));
 }
 
-if (VIDEOS.length === 0) {
-  projectsEl.innerHTML = `<div class="empty-state">// ADD YOUR VIDEOS TO THE "VIDEOS" LIST INSIDE THIS FILE<br>// LOCAL MP4 FILES GO IN THE videos/ FOLDER</div>`;
-}
+const hero = document.querySelector('.hero');
+const heroText = document.getElementById('heroText');
+const phone = document.getElementById('phone');
+const cue = document.getElementById('cue');
+const adsSec = document.getElementById('adsScroll');
+const reels = [...document.querySelectorAll('[data-reel]')];
+const bar = document.getElementById('bar');
 
-const TAB_STEP = 52;   // separación vertical entre pestañas apiladas
-const STACK_TOP = 92;  // distancia al borde superior donde se pega el primer folder
-
-VIDEOS.forEach((v, i) => {
-  const el = document.createElement('article');
-  el.className = 'folder';
-  el.style.top = (STACK_TOP + i * TAB_STEP) + 'px';
-  el.style.zIndex = i + 1;
-  const t = thumbFor(v);
-  const tags = [v.role, ...(v.tools || []), v.client].filter(Boolean);
-  el.innerHTML = `
-    <div class="folder-tab">
-      <span class="num">${String(i + 1).padStart(2, '0')}/</span>
-      <h3>${v.title}</h3>
-      <span class="year">${v.year}</span>
-    </div>
-    <div class="folder-body">
-      <div class="folder-media">
-        ${t
-          ? `<img src="${t}" alt="${v.title}" loading="lazy">`
-          : `<video src="${v.src}#t=0.5" preload="metadata" muted playsinline></video>`}
-      </div>
-      <div class="folder-foot">
-        <div class="folder-tags">${tags.map(x => `<span>${x}</span>`).join('')}</div>
-        <span class="cat">${v.category}</span>
-      </div>
-    </div>`;
-  el.addEventListener('click', () => open(v));
-  projectsEl.appendChild(el);
-});
-
-/* Efecto de pila: al cubrirse, el folder de atrás se encoge y oscurece */
-const folders = [...document.querySelectorAll('.folder')];
-function stackFx() {
-  for (let i = 0; i < folders.length - 1; i++) {
-    const cur = folders[i];
-    const next = folders[i + 1];
-    const pinTop = STACK_TOP + i * TAB_STEP;
-    const dist = next.getBoundingClientRect().top - pinTop;
-    const h = cur.offsetHeight || 1;
-    const p = Math.min(Math.max(1 - dist / h, 0), 1);
-    cur.style.transform = `scale(${1 - p * 0.05})`;
-    cur.style.filter = `brightness(${1 - p * 0.4})`;
-  }
-}
-addEventListener('scroll', () => requestAnimationFrame(stackFx), { passive: true });
-stackFx();
-
-/* HUD: progreso de scroll + cursor */
-const scrlVal = document.getElementById('scrlVal');
-const crsrVal = document.getElementById('crsrVal');
-const progress = document.getElementById('progress');
-addEventListener('scroll', () => {
+function frame() {
   const max = document.documentElement.scrollHeight - innerHeight;
-  const p = max > 0 ? scrollY / max : 0;
-  scrlVal.textContent = p.toFixed(2);
-  progress.style.width = (p * 100) + '%';
-}, { passive: true });
-addEventListener('mousemove', e => {
-  crsrVal.textContent = `${(e.clientX / innerWidth).toFixed(3)} / ${(e.clientY / innerHeight).toFixed(3)}`;
-}, { passive: true });
+  bar.style.width = (max > 0 ? scrollY / max * 100 : 0) + '%';
+  if (reduce) return;
 
-/* Marquee: duplicar contenido para loop continuo */
-const mq = document.getElementById('marquee');
-mq.innerHTML += mq.innerHTML;
+  /* Hero: el texto se aleja y el teléfono sube al centro */
+  const hp = progress(hero);
+  const t1 = ease(clamp(hp / .7));
+  heroText.style.transform = `scale(${1 - t1 * .25}) translateY(${-t1 * 12}vh)`;
+  heroText.style.opacity = 1 - clamp(hp / .55);
+  phone.style.transform = `translate(-50%, calc(-50% + ${(1 - t1) * 70 }vh)) rotate(${(1 - t1) * 6}deg) scale(${.9 + t1 * .2})`;
+  cue.style.opacity = 1 - clamp(hp * 4);
+
+  /* Ads: scroll vertical → movimiento horizontal */
+  if (!isMobile()) {
+    const ap = progress(adsSec);
+    const dist = track.scrollWidth - innerWidth + parseFloat(getComputedStyle(track).paddingLeft);
+    track.style.transform = `translateX(${-ap * Math.max(dist, 0)}px)`;
+  }
+
+  /* Reels: el marco se expande hasta pantalla completa */
+  reels.forEach(sec => {
+    const p = ease(clamp(progress(sec) / .75));
+    const v = (1 - p) * 22, h = (1 - p) * 26, r = (1 - p) * 24;
+    sec.querySelector('.reel-frame').style.clipPath = `inset(${v}% ${h}% ${v}% ${h}% round ${r}px)`;
+    sec.querySelector('.reel-caption').classList.toggle('on', p > .85);
+  });
+}
+addEventListener('scroll', () => requestAnimationFrame(frame), { passive: true });
+addEventListener('resize', frame);
+frame();
+
+/* Reproducir videos solo cuando se ven */
+const vio = new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+}), { threshold: .35 });
+document.querySelectorAll('.ad video, .reel-frame video').forEach(v => vio.observe(v));
+
+/* Aparición suave */
+const rio = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); }
+}), { threshold: .15 });
+document.querySelectorAll('.rv').forEach(el => rio.observe(el));
 
 /* Lightbox */
-const lbTitle = document.getElementById('lbTitle');
-const lbSub = document.getElementById('lbSub');
-const lbInner = document.querySelector('.lightbox-inner');
-function open(v) {
-  let el = '';
-  if (v.type === 'youtube') {
-    el = `<iframe src="https://www.youtube-nocookie.com/embed/${v.src}?autoplay=1&rel=0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-  } else if (v.type === 'vimeo') {
-    el = `<iframe src="https://player.vimeo.com/video/${v.src}?autoplay=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-  } else {
-    el = `<video src="${v.src}" controls autoplay playsinline></video>`;
-  }
-  player.innerHTML = el;
-  player.classList.toggle('vertical', !!v.vertical);
-  lbInner.classList.toggle('vertical', !!v.vertical);
-  lbTitle.textContent = v.title;
-  lbSub.textContent = `${(v.role || v.category).toUpperCase()} — ${v.year}`;
-  lightbox.classList.add('open');
-  document.body.style.overflow = 'hidden';
+const lb = document.getElementById('lb'), lbBody = document.getElementById('lbBody');
+function openVideo(src) {
+  lbBody.innerHTML = `<video src="${src}" controls autoplay playsinline></video>`;
+  lb.classList.add('open'); document.body.style.overflow = 'hidden';
 }
-function close() {
-  lightbox.classList.remove('open');
-  player.innerHTML = '';
-  document.body.style.overflow = '';
-}
-document.getElementById('closeBtn').addEventListener('click', close);
-lightbox.addEventListener('click', e => { if (e.target === lightbox) close(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+function closeVideo() { lb.classList.remove('open'); lbBody.innerHTML = ''; document.body.style.overflow = ''; }
+document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openVideo(b.dataset.open)));
+document.getElementById('lbClose').addEventListener('click', closeVideo);
+lb.addEventListener('click', e => { if (e.target === lb) closeVideo(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeVideo(); });
+
+const mq = document.getElementById('mq'); mq.innerHTML += mq.innerHTML;
+document.getElementById('year').textContent = new Date().getFullYear();
 </script>
 </body>
 </html>
